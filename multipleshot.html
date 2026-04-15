@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student & Teacher Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: #f0f0f0;
+        }
+
+        .auth-tab-button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            background: #f0f0f0;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .auth-tab-button.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .auth-tab-button:hover {
+            background: #e0e0e0;
+        }
+
+        .auth-tab-button.active:hover {
+            background: #667eea;
+        }
+
+        .auth-tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .auth-tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .dashboard-content {
+            padding: 20px;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        .filter-section {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .filter-group input {
+            margin-bottom: 0;
+        }
+
+        .filter-btn {
+            width: 48%;
+            display: inline-block;
+            padding: 10px;
+        }
+
+        .reset-btn {
+            background: #6c757d;
+            width: 48%;
+            display: inline-block;
+            margin-left: 4%;
+        }
+
+        .reset-btn:hover {
+            background: #5a6268;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pagination button {
+            width: auto;
+            padding: 8px 12px;
+            background: #667eea;
+            margin: 0;
+        }
+
+        .pagination button.active {
+            background: #764ba2;
+        }
+
+        .pagination button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .items-per-page-section {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .items-per-page-section label {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .items-per-page-section button {
+            padding: 8px 15px;
+            width: auto;
+            margin: 0;
+            background: #667eea;
+        }
+
+        .items-per-page-section button.active {
+            background: #764ba2;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 15px;
+            color: #666;
+        }
+
+        .register-link a {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .register-link a:hover {
+            color: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Unified Login/Registration Section -->
+        <div id="authSection" class="auth-section">
+            <div class="auth-tabs">
+                <button class="auth-tab-button active" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab-button" id="registerTabBtn" onclick="switchAuthTab('register')" style="display: none;">Register</button>
+            </div>
+
+            <!-- Login Tab -->
+            <div id="login" class="auth-tab-content active">
+                <h2>Login</h2>
+                <p style="color: #666; margin-bottom: 20px; text-align: center;">Access your portal with your credentials</p>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password">
+                </div>
+                <button onclick="handleLogin()">Login</button>
+                <div id="loginMsg"></div>
+                <div class="register-link">
+                    New user? <a onclick="showRegisterTab()">Register here</a>
+                </div>
+            </div>
+
+            <!-- Registration Tab -->
+            <div id="register" class="auth-tab-content">
+                <h2>Register</h2>
+                <p style="color: #666; margin-bottom: 20px; text-align: center;">Create a new account</p>
+                <div class="form-group">
+                    <label>User Type</label>
+                    <select id="userType" onchange="updateRegisterLabels()">
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regName" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label id="regIdLabel">Roll Number</label>
+                    <input type="text" id="regId" placeholder="Enter your roll number">
+                </div>
+                <div class="form-group">
+                    <label id="regDetailLabel">Class</label>
+                    <input type="text" id="regDetail" placeholder="Enter your class">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" placeholder="Enter your password">
+                </div>
+                <button onclick="handleRegister()">Register</button>
+                <div id="regMsg"></div>
+                <div class="register-link">
+                    Already have an account? <a onclick="switchAuthTab('login')">Login here</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div id="studentDashboard" class="dashboard">
+            <div class="dashboard-header">
+                <h2>Welcome, <span id="studentNameDisplay"></span>!</h2>
+                <p>Student Dashboard</p>
+            </div>
+            <div class="dashboard-content">
+                <p style="text-align: center; margin: 20px 0;">Your account is active. You can now access course materials and assignments.</p>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Teacher Dashboard -->
+        <div id="teacherDashboard" class="dashboard">
+            <div class="dashboard-header">
+                <h2>Welcome, <span id="teacherNameDisplay"></span>!</h2>
+                <p>Teacher Dashboard</p>
+            </div>
+            <div class="dashboard-content">
+                <div class="filter-section">
+                    <h3>Filter Students</h3>
+                    <div class="filter-group">
+                        <input type="text" id="filterName" placeholder="Filter by name" onkeyup="filterStudents()">
+                        <input type="text" id="filterClass" placeholder="Filter by class" onkeyup="filterStudents()">
+                    </div>
+                    <div class="filter-group">
+                        <input type="text" id="filterRoll" placeholder="Filter by roll number" onkeyup="filterStudents()">
+                    </div>
+                    <button class="filter-btn" onclick="filterStudents()" style="width: 100%; margin-top: 10px;">Search</button>
+                    <button class="reset-btn" onclick="resetFilter()" style="width: 100%; margin-left: 0; margin-top: 10px;">Reset</button>
+                </div>
+
+                <div class="items-per-page-section">
+                    <label>Items per page:</label>
+                    <button onclick="setItemsPerPage(10)" class="items-btn active" data-items="10">10</button>
+                    <button onclick="setItemsPerPage(20)" class="items-btn" data-items="20">20</button>
+                    <button onclick="setItemsPerPage(30)" class="items-btn" data-items="30">30</button>
+                    <button onclick="setItemsPerPage(100)" class="items-btn" data-items="100">All (100)</button>
+                </div>
+
+                <div>
+                    <h3>Students List (<span id="totalStudents">0</span> records)</h3>
+                    <table id="studentsTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Roll No</th>
+                                <th>Class</th>
+                                <th>Email</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                        </tbody>
+                    </table>
+                    <div id="noData" class="no-data" style="display: none;">No students found.</div>
+                    <div class="pagination" id="pagination"></div>
+                </div>
+
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data - 100 students with diverse names
+        const firstNames = ['Aarav', 'Bhavna', 'Chetan', 'Disha', 'Eshan', 'Falguni', 'Gaurav', 'Hema', 'Ishita', 'Jatin',
+                           'Kavya', 'Lokesh', 'Madhavi', 'Nikhil', 'Ojaswi', 'Priya', 'Quentin', 'Rajesh', 'Sandhya', 'Tanvi',
+                           'Ujjwal', 'Vedant', 'Wear', 'Xeniya', 'Yashasvi', 'Zara', 'Abhinav', 'Aditi', 'Aditya', 'Akshara',
+                           'Anisha', 'Arjun', 'Arun', 'Ashok', 'Ashish', 'Atul', 'Avinash', 'Ayush', 'Badri', 'Bajrang',
+                           'Balaji', 'Balram', 'Banerjee', 'Bappi', 'Barkha', 'Basant', 'Beeru', 'Bela', 'Bhaskar', 'Bhat',
+                           'Aryan', 'Avni', 'Devendra', 'Diya', 'Ekansh', 'Fiona', 'Girish', 'Harshita', 'Isha', 'Jayant',
+                           'Kamal', 'Lalita', 'Manas', 'Nandini', 'Omkar', 'Payal', 'Quresh', 'Ravi', 'Sneha', 'Tanvi'];
+        
+        const lastNames = ['Kumar', 'Singh', 'Patel', 'Verma', 'Gupta', 'Das', 'Sharma', 'Nair', 'Reddy', 'Malik',
+                          'Iyer', 'Rao', 'Khanna', 'Tomar', 'Desai', 'Bhat', 'Silva', 'Chopra', 'Menon', 'Sethi',
+                          'Joshi', 'Kadam', 'Negi', 'Kapoor', 'Mishra', 'Sinha', 'Saxena', 'Kumari', 'Srivastava', 'Dubey'];
+        
+        const classes = ['10A', '10B', '10C', '11A', '11B', '11C', '12A', '12B', '12C'];
+        
+        const demoStudents = [];
+        for (let i = 1; i <= 100; i++) {
+            const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+            const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+            const classVal = classes[Math.floor(Math.random() * classes.length)];
+            demoStudents.push({
+                name: firstName + ' ' + lastName,
+                roll: 'A' + String(i).padStart(3, '0'),
+                class: classVal,
+                email: firstName.toLowerCase() + '.' + lastName.toLowerCase() + i + '@school.com'
+            });
+        }
+
+        let students = [];
+        let filteredStudents = [];
+        let currentPage = 1;
+        let itemsPerPage = 10;
+        let currentUser = null;
+
+        // Initialize storage
+        function initializeStorage() {
+            if (!localStorage.getItem('students')) {
+                localStorage.setItem('students', JSON.stringify(demoStudents));
+            }
+            if (!localStorage.getItem('teachers')) {
+                localStorage.setItem('teachers', JSON.stringify([]));
+            }
+            students = JSON.parse(localStorage.getItem('students'));
+            filteredStudents = [...students];
+            document.getElementById('totalStudents').textContent = students.length;
+        }
+
+        function switchAuthTab(tabId) {
+            const tabs = document.querySelectorAll('.auth-tab-content');
+            const buttons = document.querySelectorAll('.auth-tab-button');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            
+            const clickedBtn = Array.from(buttons).find(btn => {
+                const targetTab = btn.getAttribute('onclick')?.includes(tabId);
+                return targetTab;
+            });
+            if (clickedBtn) clickedBtn.classList.add('active');
+        }
+
+        function showRegisterTab() {
+            document.getElementById('registerTabBtn').style.display = 'block';
+            switchAuthTab('register');
+        }
+
+        function updateRegisterLabels() {
+            const userType = document.getElementById('userType').value;
+            const idLabel = document.getElementById('regIdLabel');
+            const detailLabel = document.getElementById('regDetailLabel');
+            const idInput = document.getElementById('regId');
+            const detailInput = document.getElementById('regDetail');
+            
+            if (userType === 'student') {
+                idLabel.textContent = 'Roll Number';
+                detailLabel.textContent = 'Class';
+                idInput.placeholder = 'Enter your roll number';
+                detailInput.placeholder = 'Enter your class';
+            } else {
+                idLabel.textContent = 'Employee ID';
+                detailLabel.textContent = 'Subject';
+                idInput.placeholder = 'Enter your employee ID';
+                detailInput.placeholder = 'Enter your subject';
+            }
+        }
+
+        function handleRegister() {
+            const userType = document.getElementById('userType').value;
+            const name = document.getElementById('regName').value.trim();
+            const regId = document.getElementById('regId').value.trim();
+            const regDetail = document.getElementById('regDetail').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            if (!name || !regId || !regDetail || !email || !password) {
+                showMessage('regMsg', 'All fields required!', 'error');
+                return;
+            }
+
+            if (userType === 'student') {
+                if (students.find(s => s.email === email)) {
+                    showMessage('regMsg', 'Email already registered!', 'error');
+                    return;
+                }
+                const newStudent = { name, roll: regId, class: regDetail, email };
+                students.push(newStudent);
+                localStorage.setItem('students', JSON.stringify(students));
+            } else {
+                const teachers = JSON.parse(localStorage.getItem('teachers'));
+                if (teachers.find(t => t.email === email)) {
+                    showMessage('regMsg', 'Email already registered!', 'error');
+                    return;
+                }
+                const newTeacher = { name, empID: regId, subject: regDetail, email, password };
+                teachers.push(newTeacher);
+                localStorage.setItem('teachers', JSON.stringify(teachers));
+            }
+            
+            document.getElementById('regName').value = '';
+            document.getElementById('regId').value = '';
+            document.getElementById('regDetail').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPassword').value = '';
+            
+            showMessage('regMsg', 'Registration successful! Please login.', 'success');
+            setTimeout(() => {
+                switchAuthTab('login');
+                document.getElementById('registerTabBtn').style.display = 'none';
+            }, 2000);
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showMessage('loginMsg', 'Please fill all fields!', 'error');
+                return;
+            }
+
+            const student = students.find(s => s.email === email);
+            if (student) {
+                currentUser = { type: 'student', data: student };
+                document.getElementById('studentNameDisplay').textContent = student.name;
+                document.getElementById('authSection').style.display = 'none';
+                document.getElementById('studentDashboard').classList.add('active');
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+                return;
+            }
+
+            const teachers = JSON.parse(localStorage.getItem('teachers'));
+            const teacher = teachers.find(t => t.email === email && t.password === password);
+            if (teacher) {
+                currentUser = { type: 'teacher', data: teacher };
+                document.getElementById('teacherNameDisplay').textContent = teacher.name;
+                document.getElementById('authSection').style.display = 'none';
+                document.getElementById('teacherDashboard').classList.add('active');
+                filteredStudents = [...students];
+                displayStudents(1);
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+                return;
+            }
+
+            showMessage('loginMsg', 'Invalid email or password! Please register if new.', 'error');
+        }
+
+        function filterStudents() {
+            const nameFilter = document.getElementById('filterName').value.toLowerCase();
+            const classFilter = document.getElementById('filterClass').value.toLowerCase();
+            const rollFilter = document.getElementById('filterRoll').value.toLowerCase();
+
+            filteredStudents = students.filter(student => {
+                return (
+                    student.name.toLowerCase().includes(nameFilter) &&
+                    student.class.toLowerCase().includes(classFilter) &&
+                    student.roll.toLowerCase().includes(rollFilter)
+                );
+            });
+
+            currentPage = 1;
+            displayStudents(1);
+        }
+
+        function resetFilter() {
+            document.getElementById('filterName').value = '';
+            document.getElementById('filterClass').value = '';
+            document.getElementById('filterRoll').value = '';
+            
+            filteredStudents = [...students];
+            currentPage = 1;
+            displayStudents(1);
+        }
+
+        function displayStudents(page) {
+            const start = (page - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageData = filteredStudents.slice(start, end);
+
+            document.getElementById('totalStudents').textContent = filteredStudents.length;
+
+            const tbody = document.getElementById('studentsTableBody');
+            const noData = document.getElementById('noData');
+
+            if (pageData.length === 0) {
+                tbody.innerHTML = '';
+                noData.style.display = 'block';
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+
+            noData.style.display = 'none';
+            tbody.innerHTML = pageData.map(student => `
+                <tr>
+                    <td>${student.name}</td>
+                    <td>${student.roll}</td>
+                    <td>${student.class}</td>
+                    <td>${student.email}</td>
+                </tr>
+            `).join('');
+
+            displayPagination(filteredStudents.length);
+        }
+
+        function setItemsPerPage(num) {
+            itemsPerPage = num;
+            currentPage = 1;
+            
+            // Update button active state
+            document.querySelectorAll('.items-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (parseInt(btn.dataset.items) === num) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            displayStudents(1);
+        }
+
+        function displayPagination(total) {
+            const totalPages = Math.ceil(total / itemsPerPage);
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = '< Previous';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => { if (currentPage > 1) { currentPage--; displayStudents(currentPage); } };
+            pagination.appendChild(prevBtn);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.textContent = i;
+                btn.className = i === currentPage ? 'active' : '';
+                btn.onclick = () => { currentPage = i; displayStudents(currentPage); };
+                pagination.appendChild(btn);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = 'Next >';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.onclick = () => { if (currentPage < totalPages) { currentPage++; displayStudents(currentPage); } };
+            pagination.appendChild(nextBtn);
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('authSection').style.display = 'block';
+            document.getElementById('studentDashboard').classList.remove('active');
+            document.getElementById('teacherDashboard').classList.remove('active');
+            document.getElementById('registerTabBtn').style.display = 'none';
+            
+            // Reset form fields
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('regName').value = '';
+            document.getElementById('regId').value = '';
+            document.getElementById('regDetail').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPassword').value = '';
+            
+            // Switch back to login tab
+            switchAuthTab('login');
+        }
+
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = 'message ' + type;
+            setTimeout(() => {
+                element.textContent = '';
+                element.className = '';
+            }, 4000);
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            initializeStorage();
+        };
+    </script>
+</body>
+</html>

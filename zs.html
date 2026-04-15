@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: Arial, sans-serif;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+        .error {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        input.invalid, select.invalid {
+            border-color: #e74c3c;
+        }
+        .error.show {
+            display: block;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 20px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .success {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid #c3e6cb;
+        }
+        .success.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Student Registration Form</h1>
+        <div class="success" id="successMsg">Registration submitted successfully!</div>
+        <form id="registrationForm" novalidate>
+            <div class="form-group">
+                <label for="name">Name <span style="color: #e74c3c;">*</span></label>
+                <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+                <div class="error" id="nameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email <span style="color: #e74c3c;">*</span></label>
+                <input type="email" id="email" name="email" placeholder="Enter your email address" required>
+                <div class="error" id="emailError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone No. <span style="color: #e74c3c;">*</span></label>
+                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                <div class="error" id="phoneError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="class">Class <span style="color: #e74c3c;">*</span></label>
+                <select id="class" name="class" required>
+                    <option value="">-- Select your class --</option>
+                    <option value="1st">1st</option>
+                    <option value="2nd">2nd</option>
+                    <option value="3rd">3rd</option>
+                    <option value="4th">4th</option>
+                    <option value="5th">5th</option>
+                    <option value="6th">6th</option>
+                    <option value="7th">7th</option>
+                    <option value="8th">8th</option>
+                    <option value="9th">9th</option>
+                    <option value="10th">10th</option>
+                </select>
+                <div class="error" id="classError"></div>
+            </div>
+
+            <button type="submit">Register</button>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('registrationForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const phoneInput = document.getElementById('phone');
+        const classInput = document.getElementById('class');
+        const successMsg = document.getElementById('successMsg');
+
+        // Validation functions
+        function validateName(name) {
+            const namePattern = /^[a-zA-Z\s]{3,50}$/;
+            return namePattern.test(name);
+        }
+
+        function validateEmail(email) {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailPattern.test(email);
+        }
+
+        function validatePhone(phone) {
+            const phonePattern = /^[0-9]{10}$/;
+            return phonePattern.test(phone.replace(/[-\s]/g, ''));
+        }
+
+        function validateClass(classValue) {
+            return classValue !== '' && classValue !== null;
+        }
+
+        // Clear error message on input
+        nameInput.addEventListener('input', () => {
+            clearError('name');
+        });
+        emailInput.addEventListener('input', () => {
+            clearError('email');
+        });
+        phoneInput.addEventListener('input', () => {
+            clearError('phone');
+        });
+        classInput.addEventListener('change', () => {
+            clearError('class');
+        });
+
+        function showError(fieldName, message) {
+            const errorElement = document.getElementById(fieldName + 'Error');
+            const inputElement = document.getElementById(fieldName);
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+            inputElement.classList.add('invalid');
+        }
+
+        function clearError(fieldName) {
+            const errorElement = document.getElementById(fieldName + 'Error');
+            const inputElement = document.getElementById(fieldName);
+            errorElement.classList.remove('show');
+            inputElement.classList.remove('invalid');
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            successMsg.classList.remove('show');
+            let isValid = true;
+
+            // Validate Name
+            if (!nameInput.value.trim()) {
+                showError('name', 'Name is required');
+                isValid = false;
+            } else if (!validateName(nameInput.value.trim())) {
+                showError('name', 'Name must be 3-50 characters and contain only letters');
+                isValid = false;
+            }
+
+            // Validate Email
+            if (!emailInput.value.trim()) {
+                showError('email', 'Email is required');
+                isValid = false;
+            } else if (!validateEmail(emailInput.value.trim())) {
+                showError('email', 'Please enter a valid email address');
+                isValid = false;
+            }
+
+            // Validate Phone
+            if (!phoneInput.value.trim()) {
+                showError('phone', 'Phone number is required');
+                isValid = false;
+            } else if (!validatePhone(phoneInput.value.trim())) {
+                showError('phone', 'Phone number must be 10 digits');
+                isValid = false;
+            }
+
+            // Validate Class
+            if (!validateClass(classInput.value)) {
+                showError('class', 'Please select a class');
+                isValid = false;
+            }
+
+            // If all validations pass
+            if (isValid) {
+                successMsg.classList.add('show');
+                console.log('Form Data:', {
+                    name: nameInput.value,
+                    email: emailInput.value,
+                    phone: phoneInput.value,
+                    class: classInput.value
+                });
+                form.reset();
+                setTimeout(() => {
+                    successMsg.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
