@@ -1,0 +1,139 @@
+<dependencies> 
+<dependency> 
+<groupId>org.seleniumhq.selenium</groupId> 
+<artifactId>selenium-java</artifactId> 
+<version>3.141.59</version> 
+</dependency> 
+<dependency> 
+<groupId>org.testng</groupId> 
+<artifactId>testng</artifactId> 
+<version>7.4.0</version> 
+<scope>test</scope> 
+</dependency> 
+</dependencies> 
+
+
+
+
+
+
+
+
+
+
+
+
+
+<build> 
+<plugins> 
+<plugin> 
+<groupId>org.apache.maven.plugins</groupId> 
+<artifactId>maven-resources-plugin</artifactId> 
+<version>3.2.0</version> 
+<executions> 
+<execution> 
+<phase>prepare-package</phase>
+<goals> 
+<goal>copy-resources</goal> 
+</goals> 
+<configuration> 
+<outputDirectory>${project.basedir}/docs</outputDirectory> 
+<resources> 
+<resource> 
+<includes> 
+<directory>src/main/resources</directory> 
+<include>**/*</include>
+</includes> 
+</resource> 
+</resources> 
+</configuration> 
+</execution> 
+</executions> 
+</plugin> 
+</plugins> 
+</build> 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+package org.test; 
+import org.openqa.selenium.WebDriver; 
+import org.openqa.selenium.chrome.ChromeDriver; 
+import org.testng.Assert; 
+import org.testng.annotations.AfterTest; 
+import org.testng.annotations.BeforeTest; 
+import org.testng.annotations.Test; 
+import static org.testng.Assert.assertTrue; 
+
+public class WebpageTest { 
+private static WebDriver driver; 
+@BeforeTest 
+public void openBrowser() throws InterruptedException { 
+driver = new ChromeDriver(); 
+driver.manage().window().maximize(); 
+Thread.sleep(2000); 
+driver.get(""); 
+} 
+
+@Test 
+public void titleValidationTest(){ 
+String actualTitle = driver.getTitle(); 
+String expectedTitle = "Tripillar Solutions"; 
+Assert.assertEquals(actualTitle, expectedTitle); 
+assertTrue(true, "Title should contain 'Tripillar'"); 
+} 
+
+@AfterTest 
+public void closeBrowser() throws InterruptedException { 
+Thread.sleep(1000); 
+driver.quit(); 
+} 
+}
+
+
+
+
+
+
+<plugin>
+<groupId>org.apache.maven.plugins</groupId>
+<artifactId>maven-jar-plugin</artifactId>
+<version>3.2.0</version>
+<configuration>
+<archive>
+<manifestEntries>
+<Main-Class>com.example.Main</Main-Class>
+</manifestEntries>
+</archive>
+</configuration>
+</plugin>
+
+
+<plugin>
+<groupId>org.apache.maven.plugins</groupId>
+<artifactId>maven-site-plugin</artifactId>
+ <version>3.12.1</version> <!-- Use latest version -->
+</plugin>
+
+
+
+<distributionManagement>
+<repository>
+<id>local-repo</id>
+<url>file:///D:/my-local-maven-repo</url>
+</repository>
+</distributionManagement>
